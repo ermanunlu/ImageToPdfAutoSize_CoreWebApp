@@ -1,0 +1,164 @@
+﻿
+@{
+    ViewData["Title"] = "PDF Tools";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+
+        <!-- Image to PDF Card -->
+        <div class="col-md-8 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h3 class="card-title text-center mb-4">Convert Image to PDF</h3>
+
+                    @if (TempData["Error"] != null)
+                    {
+                        <div class="alert alert-danger">@TempData["Error"]</div>
+                    }
+
+                    <form asp-action="Convert" asp-controller="Home" method="post" enctype="multipart/form-data">
+                        <div class="mb-3">
+                            <label for="imageFile" class="form-label">Select image</label>
+                            <input type="file" class="form-control" id="imageFile" name="imageFile" accept="image/*" required />
+                        </div>
+                        <button type="submit" class="btn btn-success w-100">Convert to PDF</button>
+                    </form>
+
+                    <form id="multiImageForm" asp-action="ConvertMultiple" asp-controller="Home" method="post" enctype="multipart/form-data">
+                        <div class="mb-3">
+                            <label for="imageFiles" class="form-label">Select Images (max 40)</label>
+                            <input type="file" class="form-control" id="imageFiles" name="imageFiles" accept="image/*" multiple required />
+                        </div>
+
+                        <ul id="imageList" class="list-group mb-3"></ul>
+
+                        <button type="submit" class="btn btn-success w-100">Convert Each to PDF</button>
+                    </form>
+
+
+                    <p class="text-muted mt-3 text-center">Supported formats: PNG, JPG, BMP</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- PDF Merge Card -->
+        <div class="col-md-8 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h3 class="card-title text-center mb-4">Merge PDFs</h3>
+
+                    @if (TempData["MergeError"] != null)
+                    {
+                        <div class="alert alert-danger">@TempData["MergeError"]</div>
+                    }
+
+                    <form id="mergeForm" asp-action="MergePdfs" asp-controller="Home" method="post" enctype="multipart/form-data">
+                        <div class="mb-3">
+                            <label for="pdfFiles" class="form-label">Select PDF files (max 40)</label>
+                            <input type="file" class="form-control" id="pdfFiles" name="pdfFiles" accept="application/pdf" multiple required />
+                        </div>
+
+                        <ul id="fileList" class="list-group mb-3">
+                            <!-- Selected files appear here -->
+                        </ul>
+
+                        <button type="submit" class="btn btn-primary w-100">Merge PDFs</button>
+                    </form>
+
+
+
+                    <p class="text-muted mt-3 text-center">Drag to reorder files before merging</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+<script>
+    const pdfInput = document.getElementById('pdfFiles');
+    const fileList = document.getElementById('fileList');
+    const form = document.getElementById('mergeForm');
+
+    let filesArray = [];
+
+    pdfInput.addEventListener('change', () => {
+        filesArray = Array.from(pdfInput.files).slice(0, 40);
+        renderFileList();
+    });
+
+    function renderFileList() {
+        fileList.innerHTML = '';
+        filesArray.forEach((file, index) => {
+            const li = document.createElement('li');
+            li.className = 'list-group-item';
+            li.textContent = file.name;
+            li.dataset.index = index;
+            fileList.appendChild(li);
+        });
+    }
+
+    // Make list sortable
+    new Sortable(fileList, {
+        animation: 150,
+        onEnd: function(evt) {
+            const movedItem = filesArray.splice(evt.oldIndex, 1)[0];
+            filesArray.splice(evt.newIndex, 0, movedItem);
+        }
+    });
+
+    // No fetch — normal form submit
+    form.addEventListener('submit', function(e) {
+        if (filesArray.length === 0) {
+            e.preventDefault();
+            alert("Please select at least one PDF file.");
+            return;
+        }
+
+        // Reassign files in the correct order using DataTransfer
+        const dataTransfer = new DataTransfer();
+        filesArray.forEach(f => dataTransfer.items.add(f));
+        pdfInput.files = dataTransfer.files;
+    });
+</script>
+
+<script>
+    const imageInput = document.getElementById('imageFiles');
+    const imageList = document.getElementById('imageList');
+
+    let imagesArray = [];
+
+    imageInput.addEventListener('change', () => {
+        imagesArray = Array.from(imageInput.files).slice(0, 40);
+        renderImageList();
+    });
+
+    function renderImageList() {
+        imageList.innerHTML = '';
+        imagesArray.forEach((file, index) => {
+            const li = document.createElement('li');
+            li.className = 'list-group-item';
+            li.textContent = file.name;
+            li.dataset.index = index;
+            imageList.appendChild(li);
+        });
+    }
+
+    // Make list sortable
+    new Sortable(imageList, {
+        animation: 150,
+        onEnd: function(evt) {
+            const movedItem = imagesArray.splice(evt.oldIndex, 1)[0];
+            imagesArray.splice(evt.newIndex, 0, movedItem);
+        }
+    });
+
+    // On submit, reorder input files
+    document.getElementById('multiImageForm').addEventListener('submit', function(e){
+        const dataTransfer = new DataTransfer();
+        imagesArray.forEach(f => dataTransfer.items.add(f));
+        imageInput.files = dataTransfer.files;
+    });
+</script>
