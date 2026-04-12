@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ImageToPdfAutoSize_CoreWebApp")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+6f3490cbec2285c6548f4e25848e5822b4df159a")]
 [assembly: System.Reflection.AssemblyProductAttribute("ImageToPdfAutoSize_CoreWebApp")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ImageToPdfAutoSize_CoreWebApp")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

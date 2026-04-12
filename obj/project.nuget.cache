@@ -1,15 +1,15 @@
 {
   "version": 2,
-  "dgSpecHash": "tZ1UpgTCKZU=",
+  "dgSpecHash": "jJGOwoqlEBc=",
   "success": true,
-  "projectFilePath": "C:\\Users\\unlu\\Desktop\\ImageToPdfAutoSize_CoreWebApp\\ImageToPdfAutoSize_CoreWebApp.csproj",
+  "projectFilePath": "C:\\Users\\erman\\Desktop\\eu_vs_projects_ImageToPdfAutoSize_CoreWebApp\\ImageToPdfAutoSize_CoreWebApp.csproj",
   "expectedPackageFiles": [
-    "C:\\Users\\unlu\\.nuget\\packages\\microsoft.win32.systemevents\\9.0.8\\microsoft.win32.systemevents.9.0.8.nupkg.sha512",
-    "C:\\Users\\unlu\\.nuget\\packages\\pdfsharpcore\\1.3.67\\pdfsharpcore.1.3.67.nupkg.sha512",
-    "C:\\Users\\unlu\\.nuget\\packages\\sharpziplib\\1.4.2\\sharpziplib.1.4.2.nupkg.sha512",
-    "C:\\Users\\unlu\\.nuget\\packages\\sixlabors.fonts\\1.0.0-beta17\\sixlabors.fonts.1.0.0-beta17.nupkg.sha512",
-    "C:\\Users\\unlu\\.nuget\\packages\\sixlabors.imagesharp\\1.0.4\\sixlabors.imagesharp.1.0.4.nupkg.sha512",
-    "C:\\Users\\unlu\\.nuget\\packages\\system.drawing.common\\9.0.8\\system.drawing.common.9.0.8.nupkg.sha512"
+    "C:\\Users\\erman\\.nuget\\packages\\microsoft.extensions.dependencyinjection.abstractions\\8.0.2\\microsoft.extensions.dependencyinjection.abstractions.8.0.2.nupkg.sha512",
+    "C:\\Users\\erman\\.nuget\\packages\\microsoft.extensions.logging.abstractions\\8.0.3\\microsoft.extensions.logging.abstractions.8.0.3.nupkg.sha512",
+    "C:\\Users\\erman\\.nuget\\packages\\microsoft.win32.systemevents\\10.0.5\\microsoft.win32.systemevents.10.0.5.nupkg.sha512",
+    "C:\\Users\\erman\\.nuget\\packages\\pdfsharp\\6.2.4\\pdfsharp.6.2.4.nupkg.sha512",
+    "C:\\Users\\erman\\.nuget\\packages\\system.drawing.common\\10.0.5\\system.drawing.common.10.0.5.nupkg.sha512",
+    "C:\\Users\\erman\\.nuget\\packages\\system.security.cryptography.pkcs\\8.0.1\\system.security.cryptography.pkcs.8.0.1.nupkg.sha512"
   ],
   "logs": []
 }

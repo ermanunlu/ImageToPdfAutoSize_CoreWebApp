@@ -1,8 +1,14 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
 using System.Drawing;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using PdfSharpCore.Drawing;
-using PdfSharpCore.Pdf;
-using PdfSharpCore.Pdf.IO;
+
+// YENİ KÜTÜPHANENİN REFERANSLARI
+using PdfSharp.Drawing;
+using PdfSharp.Pdf;
+using PdfSharp.Pdf.IO;
 
 namespace ImageToPdfAutoSize_CoreWebApp.Controllers
 {
@@ -36,7 +42,8 @@ namespace ImageToPdfAutoSize_CoreWebApp.Controllers
 
             using (var gfx = XGraphics.FromPdfPage(page))
             {
-                using (var xImg = XImage.FromStream(() => imageFile.OpenReadStream()))
+                stream.Position = 0; // Okuma işlemi öncesi başa sarıyoruz
+                using (var xImg = XImage.FromStream(stream))
                 {
                     gfx.DrawImage(xImg, 0, 0, widthPt, heightPt);
                 }
@@ -46,7 +53,6 @@ namespace ImageToPdfAutoSize_CoreWebApp.Controllers
             doc.Save(ms, false);
             ms.Position = 0;
 
-            // Return PDF as file download
             return File(ms.ToArray(), "application/pdf", Path.GetFileNameWithoutExtension(imageFile.FileName) + ".pdf");
         }
 
@@ -66,19 +72,41 @@ namespace ImageToPdfAutoSize_CoreWebApp.Controllers
             }
 
             var outputDoc = new PdfDocument();
+            List<string> failedFiles = new List<string>();
 
             foreach (var file in pdfFiles)
             {
-                using var ms = new MemoryStream();
-                file.CopyTo(ms);
-                ms.Position = 0;
-
-                using var inputDoc = PdfReader.Open(ms, PdfDocumentOpenMode.Import);
-
-                for (int i = 0; i < inputDoc.PageCount; i++)
+                try
                 {
-                    outputDoc.AddPage(inputDoc.Pages[i]);
+                    using var ms = new MemoryStream();
+                    file.CopyTo(ms);
+                    ms.Position = 0;
+
+                    // PdfDocumentOpenMode.Import birleştirme işlemleri için şarttır
+                    using var inputDoc = PdfReader.Open(ms, PdfDocumentOpenMode.Import);
+
+                    for (int i = 0; i < inputDoc.PageCount; i++)
+                    {
+                        outputDoc.AddPage(inputDoc.Pages[i]);
+                    }
                 }
+                catch (Exception)
+                {
+                    // Şifreli, tamamen bozuk veya 0 byte'lık bir dosya gelirse sistem çökmesin.
+                    failedFiles.Add(file.FileName);
+                }
+            }
+
+            // Hiçbir dosya okunamadıysa boş indirme yaptırmayalım
+            if (outputDoc.PageCount == 0)
+            {
+                TempData["MergeError"] = "Seçilen dosyalar bozuk veya şifreli olduğu için birleştirme yapılamadı.";
+                return RedirectToAction("Index");
+            }
+
+            if (failedFiles.Count > 0)
+            {
+                TempData["MergeWarning"] = $"Şu dosyalar bozuk/şifreli olduğu için atlandı: {string.Join(", ", failedFiles)}";
             }
 
             using var msOutput = new MemoryStream();
@@ -118,7 +146,7 @@ namespace ImageToPdfAutoSize_CoreWebApp.Controllers
                     using (var gfx = XGraphics.FromPdfPage(page))
                     {
                         msImg.Position = 0;
-                        using (var xImg = XImage.FromStream(() => new MemoryStream(msImg.ToArray())))
+                        using (var xImg = XImage.FromStream(msImg))
                         {
                             gfx.DrawImage(xImg, 0, 0, widthPt, heightPt);
                         }
@@ -137,9 +165,5 @@ namespace ImageToPdfAutoSize_CoreWebApp.Controllers
             zipStream.Position = 0;
             return File(zipStream.ToArray(), "application/zip", "ImagesAsPDFs.zip");
         }
-
-
-
-
     }
 }
